@@ -7,6 +7,7 @@ mod http_front;
 mod listen;
 mod listings;
 mod lookups;
+mod me_listings;
 mod openapi;
 mod response;
 
