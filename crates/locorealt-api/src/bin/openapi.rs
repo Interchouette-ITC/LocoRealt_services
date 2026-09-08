@@ -27,6 +27,15 @@ fn main() -> ExitCode {
         "/v1/me/listings/{id}/duplicate",
         "/v1/me/listings/{id}/images",
         "/v1/me/listings/{id}/images/{image_id}",
+        "/v1/admin/categories",
+        "/v1/admin/sub-categories",
+        "/v1/admin/countries",
+        "/v1/admin/regions",
+        "/v1/admin/cities",
+        "/v1/admin/listing-types",
+        "/v1/admin/listing-statuses",
+        "/v1/admin/users",
+        "/v1/admin/listings",
     ] {
         if doc["paths"][path].is_null() {
             eprintln!("missing {path} path");
