@@ -328,7 +328,7 @@ export class HomePage implements OnInit {
   }
 
   imageOf(item: ListingListItem): string {
-    return item.image_url || '/images/no-image.svg';
+    return item.image_url || '/images/no-image.png';
   }
 
   load(page: number): void {
