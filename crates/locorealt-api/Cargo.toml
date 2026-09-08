@@ -1,0 +1,27 @@
+[package]
+name = "locorealt-api"
+description = "LocoRealt_services HTTP API (Actix + Serenade listen)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+default-run = "locorealt-api"
+
+[[bin]]
+name = "locorealt-api"
+path = "src/main.rs"
+
+[dependencies]
+locorealt = { workspace = true }
+locorealt-domain = { workspace = true }
+locorealt-persist = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serenade-http = { workspace = true }
+serenade-http-actix = { workspace = true }
+sqlx = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }

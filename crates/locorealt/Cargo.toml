@@ -1,0 +1,15 @@
+[package]
+name = "locorealt"
+description = "LocoRealt_services application kernel on Serenade"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serenade-bundle = { workspace = true }
+serenade-config = { workspace = true }
+serenade-di = { workspace = true }
+serenade-kernel = { workspace = true }
