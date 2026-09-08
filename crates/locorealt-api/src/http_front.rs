@@ -8,6 +8,7 @@ use serenade_http::{
 };
 use sqlx::PgPool;
 
+use crate::auth::{attach_bearer, handle_login, handle_logout, handle_me, handle_register};
 use crate::health::health_json_body;
 
 /// Environment variable for the API listen address.
@@ -17,6 +18,10 @@ pub const BIND_ENV: &str = "LOCOREALT_BIND";
 pub const DEFAULT_BIND: &str = "127.0.0.1:8081";
 
 const HEALTHZ_ROUTE: &str = "healthz";
+const AUTH_REGISTER_ROUTE: &str = "auth_register";
+const AUTH_LOGIN_ROUTE: &str = "auth_login";
+const AUTH_LOGOUT_ROUTE: &str = "auth_logout";
+const AUTH_ME_ROUTE: &str = "auth_me";
 
 /// Resolves the listen address from [`BIND_ENV`] or [`DEFAULT_BIND`].
 #[must_use]
@@ -36,13 +41,14 @@ pub fn product_root() -> PathBuf {
     std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
 }
 
-/// Builds the Serenade HTTP kernel with the liveness route.
+/// Builds the Serenade HTTP kernel with health and auth routes.
 #[must_use]
 pub fn locorealt_http_kernel(pool: PgPool) -> AsyncHttpKernel {
     let matcher = Arc::new(build_matcher());
-    let _pool = Arc::new(pool);
+    let pool = Arc::new(pool);
     AsyncHttpKernel::from_async_fn(move |request: &mut Request| {
         let matcher = Arc::clone(&matcher);
+        let pool = Arc::clone(&pool);
         let method = request.method();
         let path = request.path().to_owned();
         let body = request.body().to_vec();
@@ -57,7 +63,7 @@ pub fn locorealt_http_kernel(pool: PgPool) -> AsyncHttpKernel {
                 request = request.with_header(name, value);
             }
             request = request.with_body(body);
-            dispatch(&matcher, &request)
+            dispatch(&matcher, &pool, &mut request).await
         })
     })
 }
@@ -65,6 +71,25 @@ pub fn locorealt_http_kernel(pool: PgPool) -> AsyncHttpKernel {
 fn build_matcher() -> UrlMatcher {
     let mut collection = RouteCollection::new();
     add_route(&mut collection, HEALTHZ_ROUTE, "/healthz", Method::Get);
+    add_route(
+        &mut collection,
+        AUTH_REGISTER_ROUTE,
+        "/v1/auth/register",
+        Method::Post,
+    );
+    add_route(
+        &mut collection,
+        AUTH_LOGIN_ROUTE,
+        "/v1/auth/login",
+        Method::Post,
+    );
+    add_route(
+        &mut collection,
+        AUTH_LOGOUT_ROUTE,
+        "/v1/auth/logout",
+        Method::Post,
+    );
+    add_route(&mut collection, AUTH_ME_ROUTE, "/v1/auth/me", Method::Get);
     UrlMatcher::new(collection)
 }
 
@@ -74,10 +99,19 @@ fn add_route(collection: &mut RouteCollection, name: &'static str, path: &str, m
         .unwrap_or_else(|error| panic!("failed to register route {name}: {error}"));
 }
 
-fn dispatch(matcher: &UrlMatcher, request: &Request) -> Result<Response, serenade_http::HttpError> {
+async fn dispatch(
+    matcher: &UrlMatcher,
+    pool: &PgPool,
+    request: &mut Request,
+) -> Result<Response, serenade_http::HttpError> {
+    attach_bearer(pool, request).await;
     let hit = matcher.match_request(request.method(), request.path())?;
     match hit.route_name() {
         HEALTHZ_ROUTE => Ok(healthz_response()),
+        AUTH_REGISTER_ROUTE => Ok(handle_register(pool, request.body()).await),
+        AUTH_LOGIN_ROUTE => Ok(handle_login(pool, request.body()).await),
+        AUTH_LOGOUT_ROUTE => Ok(handle_logout(pool, request).await),
+        AUTH_ME_ROUTE => Ok(handle_me(pool, request).await),
         other => Ok(Response::text(404, format!("no handler for route {other}"))),
     }
 }
