@@ -392,7 +392,27 @@ pub async fn get_listing_by_id(
     pool: &PgPool,
     id: i64,
 ) -> Result<Option<ListingDetail>, PersistError> {
-    let Some(header) = fetch_listing_header(pool, id).await? else {
+    load_listing_detail(pool, id, true).await
+}
+
+/// Loads listing detail by id without visibility or status filters.
+///
+/// # Errors
+///
+/// Returns [`PersistError::Sqlx`] on query failure.
+pub async fn get_listing_detail_any(
+    pool: &PgPool,
+    id: i64,
+) -> Result<Option<ListingDetail>, PersistError> {
+    load_listing_detail(pool, id, false).await
+}
+
+async fn load_listing_detail(
+    pool: &PgPool,
+    id: i64,
+    published_only: bool,
+) -> Result<Option<ListingDetail>, PersistError> {
+    let Some(header) = fetch_listing_header(pool, id, published_only).await? else {
         return Ok(None);
     };
     let geo = load_geo(pool, id).await?;
@@ -441,7 +461,7 @@ async fn count_listings(pool: &PgPool, filter: &ListingListFilter) -> Result<i64
 }
 
 #[derive(sqlx::FromRow)]
-struct ListingListRow {
+pub(crate) struct ListingListRow {
     id: i64,
     title: String,
     description: Option<String>,
@@ -654,6 +674,7 @@ impl ListingHeaderRow {
 async fn fetch_listing_header(
     pool: &PgPool,
     id: i64,
+    published_only: bool,
 ) -> Result<Option<ListingHeaderRow>, PersistError> {
     Ok(sqlx::query_as(
         "SELECT l.id, l.title, l.description, l.price::text AS price,
@@ -674,10 +695,13 @@ async fn fetch_listing_header(
          INNER JOIN sub_category sc ON sc.id = l.sub_category_id
          INNER JOIN listing_type lt ON lt.id = l.listing_type_id
          WHERE l.id = $1
-           AND l.is_visible = TRUE
-           AND ls.title = 'Published'",
+           AND (
+             NOT $2
+             OR (l.is_visible = TRUE AND ls.title = 'Published')
+           )",
     )
     .bind(id)
+    .bind(published_only)
     .fetch_optional(pool)
     .await?)
 }
