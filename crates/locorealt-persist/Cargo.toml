@@ -18,8 +18,10 @@ path = "src/bin/seed.rs"
 
 [dependencies]
 argon2 = { workspace = true }
+chrono = { workspace = true }
 password-hash = { workspace = true }
 rand_core = { workspace = true }
+sha2 = { workspace = true }
 sqlx = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true }
