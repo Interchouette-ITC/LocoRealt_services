@@ -1,4 +1,6 @@
 # Local Postgres for LocoRealt_services development (host port 5434).
+name: locorealt
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -9,8 +11,13 @@ services:
       POSTGRES_DB: locorealt
     ports:
       - "5434:5432"
+    volumes:
+      - locorealt_pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U locorealt -d locorealt"]
       interval: 5s
       timeout: 5s
       retries: 10
+
+volumes:
+  locorealt_pgdata:
