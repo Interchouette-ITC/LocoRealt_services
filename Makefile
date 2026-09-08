@@ -6,7 +6,7 @@ LOCOREALT_BIND ?= 127.0.0.1:8081
 DATABASE_URL ?= postgres://locorealt:locorealt@127.0.0.1:5434/locorealt
 COMPOSE ?= docker compose -f docker/compose.yml
 
-.PHONY: help fmt format lint test run-api db-up db-down db-wait db-migrate ci
+.PHONY: help fmt format lint test run-api db-up db-down db-wait db-migrate db-seed ci
 
 .DEFAULT_GOAL := help
 
@@ -19,6 +19,7 @@ help:
 	@echo "  make db-up          start local Postgres (compose, host :5434)"
 	@echo "  make db-down        stop local Postgres"
 	@echo "  make db-migrate     apply SQLx migrations"
+	@echo "  make db-seed        migrate + idempotent catalog/admin seed"
 	@echo "  make ci             lint + test"
 
 fmt:
@@ -50,7 +51,10 @@ db-wait:
 	done; \
 	echo "Postgres not ready"; exit 1
 
-db-migrate:
+db-migrate: db-wait
 	DATABASE_URL=$(DATABASE_URL) $(CARGO) run -p locorealt-persist --bin locorealt-migrate
+
+db-seed: db-wait
+	DATABASE_URL=$(DATABASE_URL) $(CARGO) run -p locorealt-persist --bin locorealt-seed
 
 ci: lint test
