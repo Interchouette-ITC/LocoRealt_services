@@ -601,6 +601,26 @@
         }
       }
     },
+    "/v1/me/listings/{id}/images/upload": {
+      "post": {
+        "summary": "Upload listing image file (multipart)",
+        "operationId": "uploadMyListingImage",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "201": { "description": "Created" },
+          "400": { "description": "Invalid file" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
     "/v1/me/listings/{id}/images/{image_id}": {
       "delete": {
         "summary": "Delete image from my listing",
