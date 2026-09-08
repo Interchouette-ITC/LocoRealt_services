@@ -1,4 +1,4 @@
-//! Serenade listen entry point for the LocoRealt_services HTTP API.
+//! Serenade listen entry point for the `LocoRealt_services` HTTP API.
 
 use locorealt_api::{BIND_ENV, bind_address, locorealt_http_kernel, product_root};
 use locorealt_persist::pool_from_env;

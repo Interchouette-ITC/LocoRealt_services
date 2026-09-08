@@ -1,4 +1,4 @@
-//! Postgres persistence for LocoRealt_services (`SQLx` migrations).
+//! Postgres persistence for `LocoRealt_services` (`SQLx` migrations).
 
 use sqlx::postgres::{PgPool, PgPoolOptions};
 

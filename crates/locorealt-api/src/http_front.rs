@@ -1,4 +1,4 @@
-//! Serenade `AsyncHttpKernel` front for LocoRealt_services.
+//! Serenade `AsyncHttpKernel` front for `LocoRealt_services`.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -57,7 +57,7 @@ pub fn locorealt_http_kernel(pool: PgPool) -> AsyncHttpKernel {
                 request = request.with_header(name, value);
             }
             request = request.with_body(body);
-            dispatch(&matcher, &mut request).await
+            dispatch(&matcher, &request)
         })
     })
 }
@@ -74,10 +74,7 @@ fn add_route(collection: &mut RouteCollection, name: &'static str, path: &str, m
         .unwrap_or_else(|error| panic!("failed to register route {name}: {error}"));
 }
 
-async fn dispatch(
-    matcher: &UrlMatcher,
-    request: &mut Request,
-) -> Result<Response, serenade_http::HttpError> {
+fn dispatch(matcher: &UrlMatcher, request: &Request) -> Result<Response, serenade_http::HttpError> {
     let hit = matcher.match_request(request.method(), request.path())?;
     match hit.route_name() {
         HEALTHZ_ROUTE => Ok(healthz_response()),

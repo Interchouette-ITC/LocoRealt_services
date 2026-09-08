@@ -8,7 +8,7 @@ use serenade_kernel::BundleInterface;
 /// Canonical name for [`LocorealtBundle`].
 pub const LOCOREALT_BUNDLE: &str = "locorealt";
 
-/// LocoRealt_services application bundle (depends on [`FRAMEWORK_BUNDLE`]).
+/// `LocoRealt_services` application bundle (depends on [`FRAMEWORK_BUNDLE`]).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct LocorealtBundle;
 

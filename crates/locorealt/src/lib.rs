@@ -1,4 +1,4 @@
-//! Application kernel for LocoRealt_services on [Serenade](https://github.com/Interchouette-ITC/Serenade).
+//! Application kernel for `LocoRealt_services` on [Serenade](https://github.com/Interchouette-ITC/Serenade).
 //!
 //! Boots a Serenade [`App`] with [`FrameworkBundle`] and [`LocorealtBundle`], then
 //! builds the DI container from `config/packages`.
@@ -169,11 +169,8 @@ mod tests {
     static APP_ENV_LOCK: Mutex<()> = Mutex::new(());
 
     fn tempfile_dir(label: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!(
-            "locorealt-kernel-{}-{}",
-            label,
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("locorealt-kernel-{}-{}", label, std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("temp dir");
         dir
