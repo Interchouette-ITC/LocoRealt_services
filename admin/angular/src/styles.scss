@@ -1,0 +1,148 @@
+:root {
+  --lr-bg: #eef2f4;
+  --lr-ink: #132029;
+  --lr-muted: #5a6b75;
+  --lr-accent: #1f4e79;
+  --lr-line: #c7d2d8;
+  --lr-card: #f8fbfc;
+  --lr-danger: #9b2c2c;
+  --lr-font: 'DM Sans', system-ui, sans-serif;
+  --lr-display: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: linear-gradient(180deg, #e4ecef 0%, transparent 28%), var(--lr-bg);
+  color: var(--lr-ink);
+  font-family: var(--lr-font);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.lr-container {
+  width: min(1100px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.lr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  background: var(--lr-accent);
+  color: #f4fffb;
+  cursor: pointer;
+}
+
+.lr-btn.secondary {
+  background: transparent;
+  color: var(--lr-ink);
+  border: 1px solid var(--lr-line);
+}
+
+.lr-btn.danger {
+  background: var(--lr-danger);
+}
+
+.lr-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lr-field {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
+}
+
+.lr-field input,
+.lr-field textarea,
+.lr-field select {
+  border: 1px solid var(--lr-line);
+  border-radius: 0.45rem;
+  padding: 0.55rem 0.7rem;
+  background: #fff;
+}
+
+.lr-error {
+  color: var(--lr-danger);
+  margin: 0.4rem 0;
+}
+
+.lr-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--lr-card);
+  border: 1px solid var(--lr-line);
+}
+
+.lr-table th,
+.lr-table td {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--lr-line);
+  vertical-align: top;
+}
+
+.lr-table th {
+  font-size: 0.85rem;
+  color: var(--lr-muted);
+  font-weight: 600;
+}
+
+.lr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.lr-panel {
+  background: var(--lr-card);
+  border: 1px solid var(--lr-line);
+  border-radius: 0.6rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.lr-lang-switch {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.lr-lang-switch button {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.35rem;
+  line-height: 1;
+  font-size: 1.15rem;
+  cursor: pointer;
+  opacity: 0.55;
+}
+
+.lr-lang-switch button.active {
+  opacity: 1;
+  border-color: rgba(31, 78, 121, 0.45);
+  background: rgba(31, 78, 121, 0.08);
+}
