@@ -13,6 +13,11 @@ use crate::geo::{handle_geo_cities, handle_geo_regions};
 use crate::health::health_json_body;
 use crate::listings::{handle_listing_detail, handle_listings_list};
 use crate::lookups::handle_lookups;
+use crate::me_listings::{
+    handle_me_listings_create, handle_me_listings_delete, handle_me_listings_duplicate,
+    handle_me_listings_get, handle_me_listings_image_add, handle_me_listings_image_delete,
+    handle_me_listings_list, handle_me_listings_update,
+};
 use crate::openapi::openapi_json_response;
 
 /// Environment variable for the API listen address.
@@ -32,6 +37,14 @@ const LISTINGS_DETAIL_ROUTE: &str = "listings_detail";
 const LOOKUPS_ROUTE: &str = "lookups";
 const GEO_REGIONS_ROUTE: &str = "geo_regions";
 const GEO_CITIES_ROUTE: &str = "geo_cities";
+const ME_LISTINGS_LIST_ROUTE: &str = "me_listings_list";
+const ME_LISTINGS_CREATE_ROUTE: &str = "me_listings_create";
+const ME_LISTINGS_GET_ROUTE: &str = "me_listings_get";
+const ME_LISTINGS_UPDATE_ROUTE: &str = "me_listings_update";
+const ME_LISTINGS_DELETE_ROUTE: &str = "me_listings_delete";
+const ME_LISTINGS_DUPLICATE_ROUTE: &str = "me_listings_duplicate";
+const ME_LISTINGS_IMAGE_ADD_ROUTE: &str = "me_listings_image_add";
+const ME_LISTINGS_IMAGE_DELETE_ROUTE: &str = "me_listings_image_delete";
 
 /// Resolves the listen address from [`BIND_ENV`] or [`DEFAULT_BIND`].
 #[must_use]
@@ -126,6 +139,54 @@ fn build_matcher() -> UrlMatcher {
         "/v1/geo/cities",
         Method::Get,
     );
+    add_route(
+        &mut collection,
+        ME_LISTINGS_LIST_ROUTE,
+        "/v1/me/listings",
+        Method::Get,
+    );
+    add_route(
+        &mut collection,
+        ME_LISTINGS_CREATE_ROUTE,
+        "/v1/me/listings",
+        Method::Post,
+    );
+    add_route(
+        &mut collection,
+        ME_LISTINGS_DUPLICATE_ROUTE,
+        "/v1/me/listings/{id}/duplicate",
+        Method::Post,
+    );
+    add_route(
+        &mut collection,
+        ME_LISTINGS_IMAGE_ADD_ROUTE,
+        "/v1/me/listings/{id}/images",
+        Method::Post,
+    );
+    add_route(
+        &mut collection,
+        ME_LISTINGS_IMAGE_DELETE_ROUTE,
+        "/v1/me/listings/{id}/images/{image_id}",
+        Method::Delete,
+    );
+    add_route(
+        &mut collection,
+        ME_LISTINGS_GET_ROUTE,
+        "/v1/me/listings/{id}",
+        Method::Get,
+    );
+    add_route(
+        &mut collection,
+        ME_LISTINGS_UPDATE_ROUTE,
+        "/v1/me/listings/{id}",
+        Method::Put,
+    );
+    add_route(
+        &mut collection,
+        ME_LISTINGS_DELETE_ROUTE,
+        "/v1/me/listings/{id}",
+        Method::Delete,
+    );
     UrlMatcher::new(collection)
 }
 
@@ -157,6 +218,33 @@ async fn dispatch(
         LOOKUPS_ROUTE => Ok(handle_lookups(pool).await),
         GEO_REGIONS_ROUTE => Ok(handle_geo_regions(pool, request).await),
         GEO_CITIES_ROUTE => Ok(handle_geo_cities(pool, request).await),
+        ME_LISTINGS_LIST_ROUTE => Ok(handle_me_listings_list(pool, request).await),
+        ME_LISTINGS_CREATE_ROUTE => Ok(handle_me_listings_create(pool, request).await),
+        ME_LISTINGS_GET_ROUTE => {
+            let id = parse_i64_param(hit.parameters().get("id").map(String::as_str))?;
+            Ok(handle_me_listings_get(pool, request, id).await)
+        }
+        ME_LISTINGS_UPDATE_ROUTE => {
+            let id = parse_i64_param(hit.parameters().get("id").map(String::as_str))?;
+            Ok(handle_me_listings_update(pool, request, id).await)
+        }
+        ME_LISTINGS_DELETE_ROUTE => {
+            let id = parse_i64_param(hit.parameters().get("id").map(String::as_str))?;
+            Ok(handle_me_listings_delete(pool, request, id).await)
+        }
+        ME_LISTINGS_DUPLICATE_ROUTE => {
+            let id = parse_i64_param(hit.parameters().get("id").map(String::as_str))?;
+            Ok(handle_me_listings_duplicate(pool, request, id).await)
+        }
+        ME_LISTINGS_IMAGE_ADD_ROUTE => {
+            let id = parse_i64_param(hit.parameters().get("id").map(String::as_str))?;
+            Ok(handle_me_listings_image_add(pool, request, id).await)
+        }
+        ME_LISTINGS_IMAGE_DELETE_ROUTE => {
+            let id = parse_i64_param(hit.parameters().get("id").map(String::as_str))?;
+            let image_id = parse_i64_param(hit.parameters().get("image_id").map(String::as_str))?;
+            Ok(handle_me_listings_image_delete(pool, request, id, image_id).await)
+        }
         other => Ok(Response::text(404, format!("no handler for route {other}"))),
     }
 }

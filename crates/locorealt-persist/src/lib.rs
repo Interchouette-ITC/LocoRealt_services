@@ -4,6 +4,7 @@ pub mod auth;
 pub mod catalog;
 pub mod geo;
 pub mod lookups;
+pub mod me_listings;
 
 use sqlx::postgres::{PgPool, PgPoolOptions};
 
@@ -33,6 +34,12 @@ pub enum PersistError {
     /// Password hashing failure.
     #[error("password hash failed: {0}")]
     PasswordHash(String),
+    /// Requested row was missing or not owned.
+    #[error("{0}")]
+    NotFound(String),
+    /// Invalid input relative to persisted data.
+    #[error("{0}")]
+    Invalid(String),
 }
 
 /// Applies embedded `SQLx` migrations against the given pool.

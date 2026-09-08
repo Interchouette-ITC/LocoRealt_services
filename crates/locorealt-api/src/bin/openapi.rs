@@ -22,6 +22,11 @@ fn main() -> ExitCode {
         "/v1/auth/login",
         "/v1/auth/logout",
         "/v1/auth/me",
+        "/v1/me/listings",
+        "/v1/me/listings/{id}",
+        "/v1/me/listings/{id}/duplicate",
+        "/v1/me/listings/{id}/images",
+        "/v1/me/listings/{id}/images/{image_id}",
     ] {
         if doc["paths"][path].is_null() {
             eprintln!("missing {path} path");
