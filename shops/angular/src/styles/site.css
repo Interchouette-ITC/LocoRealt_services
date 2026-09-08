@@ -1,0 +1,454 @@
+/* style */
+body {
+  background: #f8fafc;
+  color: #1f2937;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  cursor: default; /* style */
+}
+
+/* style */
+.navbar {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  padding: 0.75rem 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #f9fafb;
+  cursor: pointer; /* style */
+}
+
+.navbar-nav .nav-link {
+  color: #cbd5e1 !important;
+  transition: all 0.2s ease;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer; /* style */
+}
+
+.navbar-nav .nav-link:hover {
+  color: #fbbf24 !important;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.navbar-nav .nav-link.active {
+  color: #f59e0b !important;
+  font-weight: 600;
+  background-color: rgba(245, 158, 11, 0.1);
+}
+
+/* style */
+main.container {
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+}
+
+/* ====== FOOTER ====== */
+footer {
+  background-color: #111827;
+  color: #e5e7eb;
+  font-size: 0.95rem;
+  padding: 1.5rem 0;
+  margin-top: auto;
+}
+
+footer h5 {
+  color: #f9fafb;
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+  cursor: default; /* style */
+}
+
+footer a {
+  color: #d1d5db;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  cursor: pointer; /* style */
+}
+
+footer a:hover {
+  color: #0d6efd;
+  text-decoration: underline;
+}
+
+footer hr {
+  opacity: 0.2;
+  margin: 1.5rem 0;
+  cursor: default; /* style */
+}
+
+footer .copyright {
+  opacity: 0.7;
+  font-size: 0.9rem;
+  cursor: default; /* style */
+}
+
+/*++++++++++++++++++++++++++++++++*/
+
+/* =======================================================
+   Equipment cards - professional catalog UI
+   ======================================================= */
+
+/* ---------- Base ---------- */
+
+.listing-card,
+.listing-list-item {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+  background: #ffffff;
+  cursor: default; /* style */
+}
+
+.listing-card:hover,
+.listing-list-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- Image ---------- */
+
+.listing-image-link {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  cursor: pointer; /* style */
+}
+
+.listing-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+  cursor: pointer; /* style */
+}
+
+.listing-card:hover .listing-image,
+.listing-list-item:hover .listing-image {
+  transform: scale(1.04);
+}
+
+/* ---------- Overlay ---------- */
+
+.image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.55));
+  opacity: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 12px;
+  transition: opacity 0.2s ease;
+  cursor: pointer; /* style */
+}
+
+.listing-image-link:hover .image-overlay {
+  opacity: 1;
+}
+
+.view-details-text {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #ffffff;
+  background: rgba(13, 110, 253, 0.9);
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer; /* style */
+}
+
+/* ---------- Card body ---------- */
+
+.listing-card .card-body,
+.listing-list-item .card-body {
+  padding: 12px;
+}
+
+/* ---------- Titles ---------- */
+
+.listing-title-link {
+  color: #212529;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  cursor: pointer; /* style */
+}
+
+.listing-title-link:hover {
+  color: #0d6efd;
+}
+
+/* ---------- Subtitles ---------- */
+
+.card-subtitle {
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  cursor: default; /* style */
+}
+
+/* ---------- Description ---------- */
+
+.card-text {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #6c757d;
+  cursor: default; /* style */
+}
+
+/* ---------- Footer ---------- */
+
+.card-footer {
+  background: #ffffff;
+  border-top: 1px solid #f0f0f0;
+  cursor: default; /* style */
+}
+
+/* ---------- Meta line ---------- */
+
+.card-footer .small,
+.listing-list-item .small {
+  font-size: 0.7rem;
+  color: #6c757d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default; /* style */
+}
+
+/* ---------- Request button ---------- */
+
+.request-btn {
+  font-size: 0.72rem;
+  padding: 5px 14px;
+  font-weight: 500;
+  box-shadow: 0 2px 6px rgba(13, 110, 253, 0.25);
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+  cursor: pointer; /* style */
+}
+
+.request-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.35);
+}
+
+/* =======================================================
+   LIST VIEW specifics
+   ======================================================= */
+
+.listing-list-item .listing-image {
+  height: 120px;
+}
+
+.listing-list-item .card-body {
+  padding: 14px 16px;
+}
+
+.listing-list-item .card-text {
+  max-height: 2.6em;
+  overflow: hidden;
+}
+
+/* =======================================================
+   Equipment filters - balanced catalog sidebar
+   ======================================================= */
+
+/* ---------- Wrapper ---------- */
+
+.listing-filters {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  border: 1px solid #f1f3f5;
+  cursor: default; /* style */
+}
+
+/* ---------- Labels ---------- */
+
+.listing-filters .form-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #495057;
+  margin-bottom: 8px;
+  text-transform: none;
+  display: block;
+  cursor: default; /* style */
+}
+
+/* ---------- Inputs ---------- */
+
+.listing-filters .form-control,
+.listing-filters .form-select {
+  font-size: 0.875rem;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid #dee2e6;
+  line-height: 1.4;
+  min-height: 40px;
+  cursor: text; /* style */
+}
+
+/* style */
+.listing-filters .form-select {
+  cursor: pointer; /* style */
+}
+
+/* ---------- Focus ---------- */
+
+.listing-filters .form-control:focus,
+.listing-filters .form-select:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+  outline: none;
+}
+
+/* ---------- Spacing ---------- */
+
+.listing-filters .mb-3 {
+  margin-bottom: 16px !important;
+}
+
+.listing-filters .mb-3:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* ---------- Button ---------- */
+
+.listing-filters .btn-primary {
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #0d6efd;
+  border: none;
+  box-shadow: 0 3px 8px rgba(13, 110, 253, 0.2);
+  transition: all 0.2s ease;
+  min-height: 42px;
+  width: 100%;
+  margin-top: 4px;
+  cursor: pointer; /* style */
+}
+
+.listing-filters .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(13, 110, 253, 0.3);
+  background: #0b5ed7;
+}
+
+.listing-filters .btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(13, 110, 253, 0.2);
+}
+
+/* ---------- Optional separator ---------- */
+
+.listing-filters::after {
+  content: '';
+  display: block;
+  margin-top: 16px;
+  border-bottom: 1px solid #e9ecef;
+  cursor: default; /* style */
+}
+
+/* =======================================================
+   Compact mode (for dense layouts)
+   ======================================================= */
+
+.listing-filters.compact {
+  padding: 16px;
+}
+
+.listing-filters.compact .mb-3 {
+  margin-bottom: 12px !important;
+}
+
+.listing-filters.compact .form-control,
+.listing-filters.compact .form-select {
+  font-size: 0.82rem;
+  padding: 7px 10px;
+  min-height: 36px;
+}
+
+.listing-filters.compact .btn-primary {
+  font-size: 0.8rem;
+  padding: 8px 12px;
+  min-height: 36px;
+  margin-top: 2px;
+}
+
+/* =======================================================
+   Sticky sidebar (optional)
+   ======================================================= */
+
+@media (min-width: 992px) {
+  .listing-filters.sticky {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+/* style */
+
+/* style */
+a {
+  cursor: pointer;
+}
+
+/* style */
+button,
+.btn {
+  cursor: pointer;
+}
+
+/* style */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+div {
+  cursor: default;
+}
+
+/* style */
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='number'],
+input[type='tel'],
+input[type='url'],
+input[type='search'],
+textarea {
+  cursor: text;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  cursor: pointer;
+}
+
+select {
+  cursor: pointer;
+}
+
+/* style */
+button:disabled,
+.btn:disabled,
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+}

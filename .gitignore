@@ -6,3 +6,9 @@ coverage/
 
 # Uploaded assets (local)
 /uploads/
+
+# UI shops
+shops/angular/node_modules/
+shops/angular/dist/
+admin/angular/node_modules/
+admin/angular/dist/

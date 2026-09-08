@@ -1,0 +1,50 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+@import './styles/site.css';
+
+.lr-lang-switch {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.lr-lang-switch button {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.35rem;
+  line-height: 1;
+  font-size: 1.15rem;
+  cursor: pointer;
+  opacity: 0.55;
+}
+
+.lr-lang-switch button.active {
+  opacity: 1;
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+body.lr-shop {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+}
+
+body.lr-shop lr-root,
+body.lr-shop lr-shop-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-height: 100vh;
+  width: 100%;
+}
+
+body.lr-shop main.container {
+  flex: 1 0 auto;
+}
+
+body.lr-shop footer {
+  flex-shrink: 0;
+}
