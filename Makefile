@@ -1,0 +1,56 @@
+# LocoRealt_services local gates
+
+CLIPPY_FLAGS := -D warnings -D clippy::all -D clippy::pedantic -D clippy::nursery
+CARGO ?= cargo +stable
+LOCOREALT_BIND ?= 127.0.0.1:8081
+DATABASE_URL ?= postgres://locorealt:locorealt@127.0.0.1:5434/locorealt
+COMPOSE ?= docker compose -f docker/compose.yml
+
+.PHONY: help fmt format lint test run-api db-up db-down db-wait db-migrate ci
+
+.DEFAULT_GOAL := help
+
+help:
+	@echo "LocoRealt_services targets"
+	@echo "  make fmt / format   cargo fmt --check / cargo fmt"
+	@echo "  make lint           fmt check + clippy (workspace)"
+	@echo "  make test           cargo test --workspace"
+	@echo "  make run-api        Serenade listen on LOCOREALT_BIND ($(LOCOREALT_BIND))"
+	@echo "  make db-up          start local Postgres (compose, host :5434)"
+	@echo "  make db-down        stop local Postgres"
+	@echo "  make db-migrate     apply SQLx migrations"
+	@echo "  make ci             lint + test"
+
+fmt:
+	$(CARGO) fmt --check
+
+format:
+	$(CARGO) fmt
+
+lint: fmt
+	$(CARGO) clippy --workspace --all-targets -- $(CLIPPY_FLAGS)
+
+test:
+	$(CARGO) test --workspace
+
+run-api:
+	LOCOREALT_BIND=$(LOCOREALT_BIND) DATABASE_URL=$(DATABASE_URL) $(CARGO) run -p locorealt-api --bin locorealt-api
+
+db-up:
+	$(COMPOSE) up -d
+
+db-down:
+	$(COMPOSE) down
+
+db-wait:
+	@echo "waiting for Postgres at $(DATABASE_URL)"
+	@for i in 1 2 3 4 5 6 7 8 9 10; do \
+		PGPASSWORD=locorealt psql "$(DATABASE_URL)" -c 'select 1' >/dev/null 2>&1 && exit 0; \
+		sleep 1; \
+	done; \
+	echo "Postgres not ready"; exit 1
+
+db-migrate:
+	DATABASE_URL=$(DATABASE_URL) $(CARGO) run -p locorealt-persist --bin locorealt-migrate
+
+ci: lint test

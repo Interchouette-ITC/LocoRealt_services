@@ -1,0 +1,18 @@
+[package]
+name = "locorealt-persist"
+description = "LocoRealt_services Postgres persistence (SQLx)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "locorealt-migrate"
+path = "src/bin/migrate.rs"
+
+[dependencies]
+sqlx = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }

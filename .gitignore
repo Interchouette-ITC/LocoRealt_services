@@ -4,9 +4,5 @@ coverage/
 .env
 *.swp
 
-# Cursor nest and worker auth (never commit)
-.cursor/
-.github_credentials
-
-# Reference C# clone (local only)
-/LocoRealt_services_ref/
+# Uploaded assets (local)
+/uploads/
