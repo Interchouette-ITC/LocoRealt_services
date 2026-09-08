@@ -1,6 +1,9 @@
 //! Postgres persistence for `LocoRealt_services` (`SQLx` migrations and seeds).
 
 pub mod auth;
+pub mod catalog;
+pub mod geo;
+pub mod lookups;
 
 use sqlx::postgres::{PgPool, PgPoolOptions};
 
