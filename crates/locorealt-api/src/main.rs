@@ -1,8 +1,9 @@
 //! Serenade listen entry point for the `LocoRealt_services` HTTP API.
 
-use locorealt_api::{BIND_ENV, bind_address, locorealt_http_kernel, product_root};
+use locorealt_api::{
+    BIND_ENV, bind_address, listen_with_query, locorealt_http_kernel, product_root,
+};
 use locorealt_persist::pool_from_env;
-use serenade_http_actix::listen;
 use tracing::{info, warn};
 use tracing_subscriber::{EnvFilter, fmt};
 
@@ -45,11 +46,13 @@ async fn main() -> std::io::Result<()> {
     info!("database pool ready");
 
     info!("health: http://{bind}/healthz");
+    info!("openapi: http://{bind}/openapi.json");
     info!("auth: http://{bind}/v1/auth/{{register,login,logout,me}}");
+    info!("catalog: http://{bind}/v1/listings, /v1/lookups, /v1/geo/{{regions,cities}}");
 
     let http_kernel = locorealt_http_kernel(pool);
     info!("listening on http://{bind} (Serenade listen)");
-    let result = listen(bind.as_str(), http_kernel).await;
+    let result = listen_with_query(bind.as_str(), http_kernel).await;
 
     if let Err(error) = kernel.shutdown() {
         warn!("serenade kernel shutdown: {error}");

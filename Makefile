@@ -2,11 +2,12 @@
 
 CLIPPY_FLAGS := -D warnings -D clippy::all -D clippy::pedantic -D clippy::nursery
 CARGO ?= cargo +stable
+OPENAPI_OUT ?= openapi/openapi.json
 LOCOREALT_BIND ?= 127.0.0.1:8081
 DATABASE_URL ?= postgres://locorealt:locorealt@127.0.0.1:5434/locorealt
 COMPOSE ?= docker compose -f docker/compose.yml
 
-.PHONY: help fmt format lint test run-api db-up db-down db-wait db-migrate db-seed ci
+.PHONY: help fmt format lint test run-api db-up db-down db-wait db-migrate db-seed openapi openapi-check ci
 
 .DEFAULT_GOAL := help
 
@@ -20,7 +21,9 @@ help:
 	@echo "  make db-down        stop local Postgres"
 	@echo "  make db-migrate     apply SQLx migrations"
 	@echo "  make db-seed        migrate + idempotent catalog/admin seed"
-	@echo "  make ci             lint + test"
+	@echo "  make openapi        validate openapi/openapi.json"
+	@echo "  make openapi-check  ensure committed OpenAPI dump exists and validates"
+	@echo "  make ci             lint + test + openapi-check"
 
 fmt:
 	$(CARGO) fmt --check
@@ -57,4 +60,10 @@ db-migrate: db-wait
 db-seed: db-wait
 	DATABASE_URL=$(DATABASE_URL) $(CARGO) run -p locorealt-persist --bin locorealt-seed
 
-ci: lint test
+openapi:
+	$(CARGO) run -p locorealt-api --bin locorealt-openapi
+
+openapi-check: openapi
+	@test -f "$(OPENAPI_OUT)" || (echo "missing $(OPENAPI_OUT)"; exit 1)
+
+ci: lint test openapi-check
