@@ -26,6 +26,7 @@ fn main() -> ExitCode {
         "/v1/me/listings/{id}",
         "/v1/me/listings/{id}/duplicate",
         "/v1/me/listings/{id}/images",
+        "/v1/me/listings/{id}/images/upload",
         "/v1/me/listings/{id}/images/{image_id}",
         "/v1/admin/categories",
         "/v1/admin/sub-categories",
