@@ -1,7 +1,8 @@
 //! Serenade listen entry point for the `LocoRealt_services` HTTP API.
 
 use locorealt_api::{
-    BIND_ENV, bind_address, listen_with_query, locorealt_http_kernel, product_root,
+    BIND_ENV, bind_address, ensure_uploads_dir, listen_with_query, locorealt_http_kernel,
+    product_root,
 };
 use locorealt_persist::pool_from_env;
 use tracing::{info, warn};
@@ -50,9 +51,13 @@ async fn main() -> std::io::Result<()> {
     info!("auth: http://{bind}/v1/auth/{{register,login,logout,me}}");
     info!("catalog: http://{bind}/v1/listings, /v1/lookups, /v1/geo/{{regions,cities}}");
 
-    let http_kernel = locorealt_http_kernel(pool);
+    let uploads_dir = ensure_uploads_dir(&root)
+        .map_err(|error| std::io::Error::other(format!("uploads dir failed: {error}")))?;
+    info!("uploads: {}", uploads_dir.display());
+
+    let http_kernel = locorealt_http_kernel(pool.clone());
     info!("listening on http://{bind} (Serenade listen)");
-    let result = listen_with_query(bind.as_str(), http_kernel).await;
+    let result = listen_with_query(bind.as_str(), http_kernel, pool, uploads_dir).await;
 
     if let Err(error) = kernel.shutdown() {
         warn!("serenade kernel shutdown: {error}");
