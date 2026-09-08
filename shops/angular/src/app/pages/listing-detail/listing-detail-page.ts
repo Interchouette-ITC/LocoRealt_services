@@ -25,7 +25,7 @@ import { LocaleStore } from '../../i18n/locale.store';
               [alt]="item.images[0].title || item.title"
             />
           } @else {
-            <img class="img-fluid rounded-4" src="/images/no-image.svg" [alt]="item.title" />
+            <img class="img-fluid rounded-4" src="/images/no-image.png" [alt]="item.title" />
           }
         </div>
         <div class="col-md-6">
