@@ -1,5 +1,7 @@
 //! HTTP API library for `LocoRealt_services` (Serenade front + Actix listen).
 
+mod admin;
+mod admin_routes;
 mod auth;
 mod geo;
 mod health;

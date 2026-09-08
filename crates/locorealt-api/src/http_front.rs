@@ -8,6 +8,8 @@ use serenade_http::{
 };
 use sqlx::PgPool;
 
+use crate::admin::dispatch_admin;
+use crate::admin_routes;
 use crate::auth::{attach_bearer, handle_login, handle_logout, handle_me, handle_register};
 use crate::geo::{handle_geo_cities, handle_geo_regions};
 use crate::health::health_json_body;
@@ -187,6 +189,7 @@ fn build_matcher() -> UrlMatcher {
         "/v1/me/listings/{id}",
         Method::Delete,
     );
+    admin_routes::register_routes(&mut collection);
     UrlMatcher::new(collection)
 }
 
@@ -244,6 +247,9 @@ async fn dispatch(
             let id = parse_i64_param(hit.parameters().get("id").map(String::as_str))?;
             let image_id = parse_i64_param(hit.parameters().get("image_id").map(String::as_str))?;
             Ok(handle_me_listings_image_delete(pool, request, id, image_id).await)
+        }
+        other if other.starts_with("admin_") => {
+            Ok(dispatch_admin(other, pool, request, hit.parameters()).await)
         }
         other => Ok(Response::text(404, format!("no handler for route {other}"))),
     }

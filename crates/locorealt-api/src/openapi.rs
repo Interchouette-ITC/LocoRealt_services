@@ -43,5 +43,7 @@ mod tests {
         assert_eq!(doc["info"]["title"], "LocoRealt_services");
         assert!(doc["paths"]["/v1/listings"].is_object());
         assert!(doc["paths"]["/v1/geo/regions"].is_object());
+        assert!(doc["paths"]["/v1/admin/categories"].is_object());
+        assert!(doc["paths"]["/v1/admin/listings"].is_object());
     }
 }
