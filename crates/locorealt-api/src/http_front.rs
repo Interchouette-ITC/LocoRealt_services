@@ -9,7 +9,11 @@ use serenade_http::{
 use sqlx::PgPool;
 
 use crate::auth::{attach_bearer, handle_login, handle_logout, handle_me, handle_register};
+use crate::geo::{handle_geo_cities, handle_geo_regions};
 use crate::health::health_json_body;
+use crate::listings::{handle_listing_detail, handle_listings_list};
+use crate::lookups::handle_lookups;
+use crate::openapi::openapi_json_response;
 
 /// Environment variable for the API listen address.
 pub const BIND_ENV: &str = "LOCOREALT_BIND";
@@ -18,10 +22,16 @@ pub const BIND_ENV: &str = "LOCOREALT_BIND";
 pub const DEFAULT_BIND: &str = "127.0.0.1:8081";
 
 const HEALTHZ_ROUTE: &str = "healthz";
+const OPENAPI_ROUTE: &str = "openapi";
 const AUTH_REGISTER_ROUTE: &str = "auth_register";
 const AUTH_LOGIN_ROUTE: &str = "auth_login";
 const AUTH_LOGOUT_ROUTE: &str = "auth_logout";
 const AUTH_ME_ROUTE: &str = "auth_me";
+const LISTINGS_LIST_ROUTE: &str = "listings_list";
+const LISTINGS_DETAIL_ROUTE: &str = "listings_detail";
+const LOOKUPS_ROUTE: &str = "lookups";
+const GEO_REGIONS_ROUTE: &str = "geo_regions";
+const GEO_CITIES_ROUTE: &str = "geo_cities";
 
 /// Resolves the listen address from [`BIND_ENV`] or [`DEFAULT_BIND`].
 #[must_use]
@@ -41,7 +51,7 @@ pub fn product_root() -> PathBuf {
     std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
 }
 
-/// Builds the Serenade HTTP kernel with health and auth routes.
+/// Builds the Serenade HTTP kernel with health, auth, and public catalog routes.
 #[must_use]
 pub fn locorealt_http_kernel(pool: PgPool) -> AsyncHttpKernel {
     let matcher = Arc::new(build_matcher());
@@ -71,6 +81,7 @@ pub fn locorealt_http_kernel(pool: PgPool) -> AsyncHttpKernel {
 fn build_matcher() -> UrlMatcher {
     let mut collection = RouteCollection::new();
     add_route(&mut collection, HEALTHZ_ROUTE, "/healthz", Method::Get);
+    add_route(&mut collection, OPENAPI_ROUTE, "/openapi.json", Method::Get);
     add_route(
         &mut collection,
         AUTH_REGISTER_ROUTE,
@@ -90,6 +101,31 @@ fn build_matcher() -> UrlMatcher {
         Method::Post,
     );
     add_route(&mut collection, AUTH_ME_ROUTE, "/v1/auth/me", Method::Get);
+    add_route(
+        &mut collection,
+        LISTINGS_LIST_ROUTE,
+        "/v1/listings",
+        Method::Get,
+    );
+    add_route(
+        &mut collection,
+        LISTINGS_DETAIL_ROUTE,
+        "/v1/listings/{id}",
+        Method::Get,
+    );
+    add_route(&mut collection, LOOKUPS_ROUTE, "/v1/lookups", Method::Get);
+    add_route(
+        &mut collection,
+        GEO_REGIONS_ROUTE,
+        "/v1/geo/regions",
+        Method::Get,
+    );
+    add_route(
+        &mut collection,
+        GEO_CITIES_ROUTE,
+        "/v1/geo/cities",
+        Method::Get,
+    );
     UrlMatcher::new(collection)
 }
 
@@ -108,12 +144,26 @@ async fn dispatch(
     let hit = matcher.match_request(request.method(), request.path())?;
     match hit.route_name() {
         HEALTHZ_ROUTE => Ok(healthz_response()),
+        OPENAPI_ROUTE => Ok(openapi_json_response()),
         AUTH_REGISTER_ROUTE => Ok(handle_register(pool, request.body()).await),
         AUTH_LOGIN_ROUTE => Ok(handle_login(pool, request.body()).await),
         AUTH_LOGOUT_ROUTE => Ok(handle_logout(pool, request).await),
         AUTH_ME_ROUTE => Ok(handle_me(pool, request).await),
+        LISTINGS_LIST_ROUTE => Ok(handle_listings_list(pool, request).await),
+        LISTINGS_DETAIL_ROUTE => {
+            let id = parse_i64_param(hit.parameters().get("id").map(String::as_str))?;
+            Ok(handle_listing_detail(pool, id).await)
+        }
+        LOOKUPS_ROUTE => Ok(handle_lookups(pool).await),
+        GEO_REGIONS_ROUTE => Ok(handle_geo_regions(pool, request).await),
+        GEO_CITIES_ROUTE => Ok(handle_geo_cities(pool, request).await),
         other => Ok(Response::text(404, format!("no handler for route {other}"))),
     }
+}
+
+fn parse_i64_param(raw: Option<&str>) -> Result<i64, serenade_http::HttpError> {
+    raw.and_then(|value| value.parse().ok())
+        .ok_or_else(|| serenade_http::HttpError::bad_request("invalid id"))
 }
 
 fn healthz_response() -> Response {
@@ -133,5 +183,22 @@ mod tests {
             std::env::remove_var(BIND_ENV);
         }
         assert_eq!(bind_address(), DEFAULT_BIND);
+    }
+
+    #[tokio::test]
+    async fn openapi_route_serves_json() {
+        let mut request = Request::new(Method::Get, "/openapi.json");
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .max_connections(1)
+            .connect_lazy("postgres://locorealt:locorealt@127.0.0.1:5434/locorealt")
+            .expect("lazy pool");
+        let resp = dispatch(&build_matcher(), &pool, &mut request)
+            .await
+            .expect("ok");
+        assert_eq!(resp.status(), 200);
+        assert!(
+            resp.body_str()
+                .is_some_and(|body| body.contains("LocoRealt_services"))
+        );
     }
 }
