@@ -45,6 +45,7 @@ async fn main() -> std::io::Result<()> {
     info!("database pool ready");
 
     info!("health: http://{bind}/healthz");
+    info!("auth: http://{bind}/v1/auth/{{register,login,logout,me}}");
 
     let http_kernel = locorealt_http_kernel(pool);
     info!("listening on http://{bind} (Serenade listen)");
