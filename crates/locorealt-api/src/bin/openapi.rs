@@ -14,6 +14,8 @@ fn main() -> ExitCode {
         "/healthz",
         "/openapi.json",
         "/v1/listings",
+        "/v1/i18n/{locale}",
+        "/v1/i18n/locale",
         "/v1/listings/{id}",
         "/v1/lookups",
         "/v1/geo/regions",

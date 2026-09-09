@@ -30,6 +30,7 @@ serde_json = { workspace = true }
 serenade-http = { workspace = true }
 serenade-http-actix = { workspace = true }
 serenade-security = { workspace = true }
+serenade-translation = { workspace = true }
 sqlx = { workspace = true }
 tokio = { workspace = true }
 tracing = { workspace = true }

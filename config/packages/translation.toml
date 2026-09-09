@@ -1,0 +1,4 @@
+[translation]
+default_locale = "ru"
+fallbacks = ["ru"]
+paths = []

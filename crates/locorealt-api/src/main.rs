@@ -1,10 +1,13 @@
 //! Serenade listen entry point for the `LocoRealt_services` HTTP API.
 
+use std::sync::Arc;
+
 use locorealt_api::{
-    BIND_ENV, bind_address, ensure_uploads_dir, listen_with_query, locorealt_http_kernel,
-    product_root,
+    BIND_ENV, I18nState, bind_address, ensure_uploads_dir, listen_with_query,
+    locorealt_http_kernel_with_i18n, product_root,
 };
 use locorealt_persist::pool_from_env;
+use serenade_translation::{TRANSLATOR_SERVICE, Translator};
 use tracing::{info, warn};
 use tracing_subscriber::{EnvFilter, fmt};
 
@@ -41,6 +44,18 @@ async fn main() -> std::io::Result<()> {
         locorealt::kernel_status()
     );
 
+    let translator = kernel
+        .container()
+        .get_as::<Arc<Translator>>(TRANSLATOR_SERVICE)
+        .map_err(|error| std::io::Error::other(format!("translator resolve failed: {error}")))?;
+    let translations = root.join(locorealt::TRANSLATIONS_DIR);
+    let i18n = I18nState::load(&translations, Arc::clone(&translator))
+        .map_err(|error| std::io::Error::other(format!("i18n load failed: {error}")))?;
+    info!(
+        "i18n: catalogues={} locales=ru,fr",
+        translator.catalogue_count()
+    );
+
     let pool = pool_from_env()
         .await
         .map_err(|error| std::io::Error::other(format!("database pool failed: {error}")))?;
@@ -48,6 +63,7 @@ async fn main() -> std::io::Result<()> {
 
     info!("health: http://{bind}/healthz");
     info!("openapi: http://{bind}/openapi.json");
+    info!("i18n: http://{bind}/v1/i18n/{{locale}} , PUT /v1/i18n/locale");
     info!("auth: http://{bind}/v1/auth/{{register,login,logout,me}}");
     info!("catalog: http://{bind}/v1/listings, /v1/lookups, /v1/geo/{{regions,cities}}");
 
@@ -55,7 +71,7 @@ async fn main() -> std::io::Result<()> {
         .map_err(|error| std::io::Error::other(format!("uploads dir failed: {error}")))?;
     info!("uploads: {}", uploads_dir.display());
 
-    let http_kernel = locorealt_http_kernel(pool.clone());
+    let http_kernel = locorealt_http_kernel_with_i18n(pool.clone(), i18n);
     info!("listening on http://{bind} (Serenade listen)");
     let result = listen_with_query(bind.as_str(), http_kernel, pool, uploads_dir).await;
 
