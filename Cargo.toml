@@ -52,6 +52,7 @@ serenade-http = { git = "https://github.com/Interchouette-ITC/Serenade.git", bra
 serenade-http-actix = { git = "https://github.com/Interchouette-ITC/Serenade.git", branch = "dev" }
 serenade-kernel = { git = "https://github.com/Interchouette-ITC/Serenade.git", branch = "dev" }
 serenade-security = { git = "https://github.com/Interchouette-ITC/Serenade.git", branch = "dev" }
+serenade-translation = { git = "https://github.com/Interchouette-ITC/Serenade.git", branch = "dev" }
 
 [profile.release]
 lto = true

@@ -13,3 +13,4 @@ serenade-bundle = { workspace = true }
 serenade-config = { workspace = true }
 serenade-di = { workspace = true }
 serenade-kernel = { workspace = true }
+serenade-translation = { workspace = true }
