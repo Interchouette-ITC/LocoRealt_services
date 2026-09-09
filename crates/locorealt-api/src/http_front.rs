@@ -6,6 +6,7 @@ use std::sync::Arc;
 use serenade_http::{
     AsyncHttpKernel, Method, Request, Response, Route, RouteCollection, UrlMatcher, box_future,
 };
+use serenade_translation::{Locale, Translator};
 use sqlx::PgPool;
 
 use crate::admin::dispatch_admin;
@@ -13,6 +14,7 @@ use crate::admin_routes;
 use crate::auth::{attach_bearer, handle_login, handle_logout, handle_me, handle_register};
 use crate::geo::{handle_geo_cities, handle_geo_regions};
 use crate::health::health_json_body;
+use crate::i18n::{I18nState, handle_catalogue_get, handle_locale_put};
 use crate::listings::{handle_listing_detail, handle_listings_list};
 use crate::lookups::handle_lookups;
 use crate::me_listings::{
@@ -47,6 +49,8 @@ const ME_LISTINGS_DELETE_ROUTE: &str = "me_listings_delete";
 const ME_LISTINGS_DUPLICATE_ROUTE: &str = "me_listings_duplicate";
 const ME_LISTINGS_IMAGE_ADD_ROUTE: &str = "me_listings_image_add";
 const ME_LISTINGS_IMAGE_DELETE_ROUTE: &str = "me_listings_image_delete";
+const I18N_CATALOGUE_ROUTE: &str = "i18n_catalogue";
+const I18N_LOCALE_ROUTE: &str = "i18n_locale";
 
 /// Resolves the listen address from [`BIND_ENV`] or [`DEFAULT_BIND`].
 #[must_use]
@@ -66,16 +70,40 @@ pub fn product_root() -> PathBuf {
     std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
 }
 
+/// Loads i18n state from `product_root/translations`.
+///
+/// # Panics
+///
+/// Panics when the `ru` locale tag cannot be constructed (should not happen).
+#[must_use]
+pub fn load_i18n_state(product_root: &std::path::Path) -> I18nState {
+    let translations = product_root.join(locorealt::TRANSLATIONS_DIR);
+    let mut translator = Translator::new(Locale::new("ru").expect("ru"))
+        .with_fallbacks(vec![Locale::new("ru").expect("ru")]);
+    let _ = translator.load_path(&translations);
+    I18nState::load(&translations, Arc::new(translator)).expect("i18n catalogues")
+}
+
 /// Builds the Serenade HTTP kernel with health, auth, and public catalog routes.
 #[must_use]
 pub fn locorealt_http_kernel(pool: PgPool) -> AsyncHttpKernel {
+    let i18n = load_i18n_state(&product_root());
+    locorealt_http_kernel_with_i18n(pool, i18n)
+}
+
+/// Builds the HTTP kernel with an explicit i18n state (boot path).
+#[must_use]
+pub fn locorealt_http_kernel_with_i18n(pool: PgPool, i18n: I18nState) -> AsyncHttpKernel {
     let matcher = Arc::new(build_matcher());
     let pool = Arc::new(pool);
+    let i18n = Arc::new(i18n);
     AsyncHttpKernel::from_async_fn(move |request: &mut Request| {
         let matcher = Arc::clone(&matcher);
         let pool = Arc::clone(&pool);
+        let i18n = Arc::clone(&i18n);
         let method = request.method();
         let path = request.path().to_owned();
+        let query = request.query().map(str::to_owned);
         let body = request.body().to_vec();
         let headers: Vec<(String, String)> = request
             .headers()
@@ -87,8 +115,12 @@ pub fn locorealt_http_kernel(pool: PgPool) -> AsyncHttpKernel {
             for (name, value) in headers {
                 request = request.with_header(name, value);
             }
+            if let Some(query) = query {
+                request = request.with_query(query);
+            }
             request = request.with_body(body);
-            dispatch(&matcher, &pool, &mut request).await
+            let _locale = i18n.negotiator.apply(&mut request);
+            dispatch(&matcher, &pool, &i18n, &mut request).await
         })
     })
 }
@@ -129,6 +161,7 @@ fn build_matcher() -> UrlMatcher {
         Method::Get,
     );
     add_route(&mut collection, LOOKUPS_ROUTE, "/v1/lookups", Method::Get);
+    register_i18n_routes(&mut collection);
     add_route(
         &mut collection,
         GEO_REGIONS_ROUTE,
@@ -193,6 +226,21 @@ fn build_matcher() -> UrlMatcher {
     UrlMatcher::new(collection)
 }
 
+fn register_i18n_routes(collection: &mut RouteCollection) {
+    add_route(
+        collection,
+        I18N_CATALOGUE_ROUTE,
+        "/v1/i18n/{locale}",
+        Method::Get,
+    );
+    add_route(
+        collection,
+        I18N_LOCALE_ROUTE,
+        "/v1/i18n/locale",
+        Method::Put,
+    );
+}
+
 fn add_route(collection: &mut RouteCollection, name: &'static str, path: &str, method: Method) {
     collection
         .add(Route::with_method(name, path, method))
@@ -202,6 +250,7 @@ fn add_route(collection: &mut RouteCollection, name: &'static str, path: &str, m
 async fn dispatch(
     matcher: &UrlMatcher,
     pool: &PgPool,
+    i18n: &I18nState,
     request: &mut Request,
 ) -> Result<Response, serenade_http::HttpError> {
     attach_bearer(pool, request).await;
@@ -219,6 +268,11 @@ async fn dispatch(
             Ok(handle_listing_detail(pool, id).await)
         }
         LOOKUPS_ROUTE => Ok(handle_lookups(pool).await),
+        I18N_CATALOGUE_ROUTE => {
+            let locale = hit.parameters().get("locale").map_or("", String::as_str);
+            Ok(handle_catalogue_get(i18n, request, locale))
+        }
+        I18N_LOCALE_ROUTE => Ok(handle_locale_put(i18n, request.body())),
         GEO_REGIONS_ROUTE => Ok(handle_geo_regions(pool, request).await),
         GEO_CITIES_ROUTE => Ok(handle_geo_cities(pool, request).await),
         ME_LISTINGS_LIST_ROUTE => Ok(handle_me_listings_list(pool, request).await),
@@ -286,7 +340,8 @@ mod tests {
             .max_connections(1)
             .connect_lazy("postgres://locorealt:locorealt@127.0.0.1:5434/locorealt")
             .expect("lazy pool");
-        let resp = dispatch(&build_matcher(), &pool, &mut request)
+        let i18n = load_i18n_state(&product_root());
+        let resp = dispatch(&build_matcher(), &pool, &i18n, &mut request)
             .await
             .expect("ok");
         assert_eq!(resp.status(), 200);
@@ -294,5 +349,20 @@ mod tests {
             resp.body_str()
                 .is_some_and(|body| body.contains("LocoRealt_services"))
         );
+    }
+
+    #[tokio::test]
+    async fn i18n_catalogue_route() {
+        let mut request = Request::new(Method::Get, "/v1/i18n/ru").with_query("domain=shop");
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .max_connections(1)
+            .connect_lazy("postgres://locorealt:locorealt@127.0.0.1:5434/locorealt")
+            .expect("lazy pool");
+        let i18n = load_i18n_state(&product_root());
+        let resp = dispatch(&build_matcher(), &pool, &i18n, &mut request)
+            .await
+            .expect("ok");
+        assert_eq!(resp.status(), 200);
+        assert!(resp.body_str().is_some_and(|b| b.contains("navCatalog")));
     }
 }
