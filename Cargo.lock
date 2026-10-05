@@ -1960,7 +1960,7 @@ checksum = "bde5057d6143cc94e861d90f591b9303d6716c6b9602309150bd068853c10899"
 dependencies = [
  "hashbrown 0.16.1",
  "portable-atomic",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -2140,7 +2140,7 @@ dependencies = [
  "serde",
  "sha2 0.10.9",
  "sqlx",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
  "tokio",
  "uuid",
 ]
@@ -2624,7 +2624,7 @@ dependencies = [
  "rustc-hash",
  "rustls",
  "socket2 0.6.5",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
  "tokio",
  "tracing",
  "web-time",
@@ -2646,7 +2646,7 @@ dependencies = [
  "rustls",
  "rustls-pki-types",
  "slab",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
  "tinyvec",
  "tracing",
  "web-time",
@@ -2791,7 +2791,7 @@ dependencies = [
  "palette",
  "serde",
  "strum",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
  "unicode-segmentation",
  "unicode-truncate",
  "unicode-width",
@@ -3167,7 +3167,7 @@ dependencies = [
 [[package]]
 name = "serenade-bundle"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "serenade-config",
  "serenade-console",
@@ -3181,26 +3181,26 @@ dependencies = [
  "serenade-notifier",
  "serenade-rate-limiter",
  "serenade-scheduler",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-config"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "dotenvy",
  "serde_json",
  "serde_yaml",
  "serenade-di",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
  "toml",
 ]
 
 [[package]]
 name = "serenade-console"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "clap",
  "crossterm 0.28.1",
@@ -3208,40 +3208,38 @@ dependencies = [
  "rustyline",
  "serenade-di",
  "serenade-kernel",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-di"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
- "serde",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-event"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
- "serde",
  "serenade-di",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-http"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-http-actix"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "actix-web",
  "serenade-http",
@@ -3250,78 +3248,78 @@ dependencies = [
 [[package]]
 name = "serenade-http-client"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "reqwest",
  "serenade-di",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-kernel"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "serde",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-lock"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "getrandom 0.3.4",
  "serenade-di",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-mailer"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "lettre",
  "serenade-di",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-notifier"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "serenade-di",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-rate-limiter"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "serenade-di",
  "serenade-http",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-scheduler"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "chrono",
  "cron",
  "serenade-console",
  "serenade-di",
  "serenade-kernel",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-security"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "argon2",
  "getrandom 0.3.4",
@@ -3330,23 +3328,23 @@ dependencies = [
  "serenade-session",
  "sha2 0.10.9",
  "subtle",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-session"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "getrandom 0.3.4",
  "serenade-http",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "serenade-translation"
 version = "0.1.0"
-source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#aefc3801dedd3b07471753ffd1cbe29397201d8d"
+source = "git+https://github.com/Interchouette-ITC/Serenade.git?branch=dev#40613f8450c78b7f0533a0a608e07287cda144ed"
 dependencies = [
  "icu_calendar",
  "icu_datetime",
@@ -3360,7 +3358,7 @@ dependencies = [
  "serenade-di",
  "serenade-http",
  "serenade-kernel",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
  "toml",
  "writeable",
 ]
@@ -3542,7 +3540,7 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "smallvec",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
  "tokio",
  "tokio-stream",
  "tracing",
@@ -3585,7 +3583,7 @@ dependencies = [
  "sqlx-postgres",
  "sqlx-sqlite",
  "syn 2.0.119",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
  "tokio",
  "url",
 ]
@@ -3613,7 +3611,7 @@ dependencies = [
  "sha1",
  "sha2 0.11.0",
  "sqlx-core",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
  "tracing",
  "uuid",
 ]
@@ -3649,7 +3647,7 @@ dependencies = [
  "smallvec",
  "sqlx-core",
  "stringprep",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
  "tracing",
  "uuid",
  "whoami",
@@ -3675,7 +3673,7 @@ dependencies = [
  "percent-encoding",
  "serde",
  "sqlx-core",
- "thiserror 2.0.20",
+ "thiserror 2.0.21",
  "tracing",
  "url",
  "uuid",
@@ -3797,7 +3795,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.4",
  "windows-sys 0.61.2",
@@ -3890,11 +3888,11 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.20"
+version = "2.0.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ec86235f5fcc2a73650310756d2ac5b138a5780bbbdfae3eeccec992c435ba4f"
+checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
 dependencies = [
- "thiserror-impl 2.0.20",
+ "thiserror-impl 2.0.21",
 ]
 
 [[package]]
@@ -3910,9 +3908,9 @@ dependencies = [
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.20"
+version = "2.0.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bc04cd3e1236dd4a98afca4569f2deb3f120e5422a4023be2cb683f8486292af"
+checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
 dependencies = [
  "proc-macro2",
  "quote",
