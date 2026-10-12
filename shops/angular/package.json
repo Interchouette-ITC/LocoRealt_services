@@ -34,7 +34,7 @@
     "@angular-eslint/builder": "^22.2.0",
     "@angular/build": "22.2.0",
     "@angular/cli": "22.2.0",
-    "@angular/compiler-cli": "22.2.0",
+    "@angular/compiler-cli": "22.2.2",
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^4.1.11",
     "angular-eslint": "^22.2.0",
