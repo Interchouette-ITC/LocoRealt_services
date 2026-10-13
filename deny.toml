@@ -9,6 +9,7 @@ yanked = "warn"
 # actix-http 3.x depends on h2 0.3; the fix is only published on h2 >= 0.4.16.
 ignore = [
     { id = "RUSTSEC-2026-0258", reason = "actix-http 3.x pins h2 0.3; patched line is h2 0.4.x only" },
+    { id = "RUSTSEC-2024-0449", reason = "unsafe-libyaml unmaintained; pulled by serde_yaml via serenade-config" },
 ]
 
 [licenses]
