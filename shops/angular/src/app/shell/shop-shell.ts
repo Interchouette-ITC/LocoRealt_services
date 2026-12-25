@@ -105,8 +105,7 @@ import { LocaleStore } from '../i18n/locale.store';
         </div>
         <hr class="my-3 border-secondary" />
         <div class="text-center small">
-          &copy; {{ year }} - <strong>{{ i18n.t('brand') }}</strong
-          >. {{ i18n.t('footerRights') }}
+          &copy; {{ year }} - <strong>{{ i18n.t('brand') }}</strong>. {{ i18n.t('footerRights') }}
         </div>
       </div>
     </footer>
