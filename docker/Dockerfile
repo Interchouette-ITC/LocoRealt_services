@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Production image: Rust API + Angular shop (/) + Angular admin (/admin/), served by nginx on :8080.
+# Production image: Rust API + Angular shop (/) + Angular admin (/pav3logr3go/), served by nginx on :8080.
 
 FROM node:24-bookworm-slim AS shop
 WORKDIR /src/shops/angular
@@ -13,7 +13,7 @@ WORKDIR /src/admin/angular
 COPY admin/angular/package.json admin/angular/package-lock.json ./
 RUN npm ci --no-fund --no-audit
 COPY admin/angular/ ./
-RUN npm run build -- --base-href /admin/
+RUN npm run build -- --base-href /pav3logr3go/
 
 FROM rust:1-bookworm AS api
 WORKDIR /src
@@ -34,7 +34,7 @@ COPY --from=api /out/ /usr/local/bin/
 COPY config ./config
 COPY translations ./translations
 COPY --from=shop /src/shops/angular/dist/shop-angular/browser /app/www/
-COPY --from=admin /src/admin/angular/dist/admin-angular/browser /app/www/admin/
+COPY --from=admin /src/admin/angular/dist/admin-angular/browser /app/www/pav3logr3go/
 COPY docker/nginx.conf /etc/nginx/conf.d/app.conf
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh && mkdir -p /app/uploads \
