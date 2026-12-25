@@ -1,0 +1,45 @@
+# Production stack: app (nginx + API on 8080) and Postgres with a named volume.
+# Secrets come from a .env next to this file (never committed).
+services:
+  locorealt:
+    image: interchouette/locorealt:prod
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://locorealt:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@locorealt-db:5432/locorealt
+      LOCOREALT_BIND: 127.0.0.1:8081
+      APP_ENV: prod
+      SEED_ON_START: ${SEED_ON_START:-1}
+    volumes:
+      - locorealt-uploads:/app/uploads
+    depends_on:
+      locorealt-db:
+        condition: service_healthy
+    networks:
+      - locorealt-internal
+
+  locorealt-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: locorealt
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: locorealt
+    volumes:
+      - locorealt-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U locorealt -d locorealt"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - locorealt-internal
+
+volumes:
+  locorealt-pgdata:
+  locorealt-uploads:
+
+networks:
+  locorealt-internal:

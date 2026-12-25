@@ -1,0 +1,9 @@
+.git
+target
+**/node_modules
+**/dist
+uploads
+.env
+.env.*
+docs
+docs-dev
