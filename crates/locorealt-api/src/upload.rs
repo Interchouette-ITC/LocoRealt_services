@@ -36,12 +36,12 @@ pub async fn upload_listing_image(
         .to_owned();
     let user_id = match user_from_token(&auth_header, &state.pool).await {
         Ok(id) => id,
-        Err(resp) => return resp,
+        Err(resp) => return *resp,
     };
 
     let parsed = match read_multipart(&mut payload).await {
         Ok(parsed) => parsed,
-        Err(resp) => return resp,
+        Err(resp) => return *resp,
     };
 
     let Some(ext) = extension_allowed(parsed.file_name.as_deref()) else {
@@ -50,7 +50,7 @@ pub async fn upload_listing_image(
 
     match save_and_insert(&state, user_id, listing_id, &parsed.bytes, ext).await {
         Ok(response) => response,
-        Err(resp) => resp,
+        Err(resp) => *resp,
     }
 }
 
@@ -73,15 +73,17 @@ struct MultipartImage {
 }
 
 #[allow(clippy::future_not_send)]
-async fn read_multipart(payload: &mut Multipart) -> Result<MultipartImage, HttpResponse> {
+async fn read_multipart(payload: &mut Multipart) -> Result<MultipartImage, Box<HttpResponse>> {
     let mut file_bytes: Option<Vec<u8>> = None;
     let mut file_name: Option<String> = None;
 
     while let Some(item) = payload.next().await {
         let Ok(mut field) = item else {
-            return Err(HttpResponse::BadRequest().json(json_msg("invalid multipart")));
+            return Err(Box::new(
+                HttpResponse::BadRequest().json(json_msg("invalid multipart")),
+            ));
         };
-        let name = field.name().map(str::to_owned).unwrap_or_default();
+        let name = field.name().map_or_default(str::to_owned);
         if name != "file" {
             continue;
         }
@@ -91,20 +93,28 @@ async fn read_multipart(payload: &mut Multipart) -> Result<MultipartImage, HttpR
     }
 
     let Some(bytes) = file_bytes.filter(|b| !b.is_empty()) else {
-        return Err(HttpResponse::BadRequest().json(json_msg("file is required")));
+        return Err(Box::new(
+            HttpResponse::BadRequest().json(json_msg("file is required")),
+        ));
     };
     Ok(MultipartImage { bytes, file_name })
 }
 
 #[allow(clippy::future_not_send)]
-async fn read_field_bytes(field: &mut actix_multipart::Field) -> Result<Vec<u8>, HttpResponse> {
+async fn read_field_bytes(
+    field: &mut actix_multipart::Field,
+) -> Result<Vec<u8>, Box<HttpResponse>> {
     let mut bytes = Vec::new();
     while let Some(chunk) = field.next().await {
         let Ok(data) = chunk else {
-            return Err(HttpResponse::BadRequest().json(json_msg("failed to read file")));
+            return Err(Box::new(
+                HttpResponse::BadRequest().json(json_msg("failed to read file")),
+            ));
         };
         if bytes.len() + data.len() > MAX_BYTES {
-            return Err(HttpResponse::PayloadTooLarge().json(json_msg("file too large")));
+            return Err(Box::new(
+                HttpResponse::PayloadTooLarge().json(json_msg("file too large")),
+            ));
         }
         bytes.extend_from_slice(&data);
     }
@@ -117,20 +127,24 @@ async fn save_and_insert(
     listing_id: i64,
     bytes: &[u8],
     ext: &str,
-) -> Result<HttpResponse, HttpResponse> {
+) -> Result<HttpResponse, Box<HttpResponse>> {
     let listing_dir = state
         .uploads_dir
         .join("listings")
         .join(listing_id.to_string());
     if let Err(error) = std::fs::create_dir_all(&listing_dir) {
         tracing::error!("create upload dir: {error}");
-        return Err(HttpResponse::InternalServerError().json(json_msg("internal error")));
+        return Err(Box::new(
+            HttpResponse::InternalServerError().json(json_msg("internal error")),
+        ));
     }
     let stored = format!("{}.{}", Uuid::new_v4(), ext);
     let abs = listing_dir.join(&stored);
     if let Err(error) = std::fs::write(&abs, bytes) {
         tracing::error!("write upload: {error}");
-        return Err(HttpResponse::InternalServerError().json(json_msg("internal error")));
+        return Err(Box::new(
+            HttpResponse::InternalServerError().json(json_msg("internal error")),
+        ));
     }
     let url = format!("/uploads/listings/{listing_id}/{stored}");
     let image = ImageWrite {
@@ -141,26 +155,36 @@ async fn save_and_insert(
         Ok(id) => Ok(HttpResponse::Created().json(serde_json::json!({ "id": id, "url": url }))),
         Err(locorealt_persist::PersistError::NotFound(_)) => {
             let _ = std::fs::remove_file(&abs);
-            Err(HttpResponse::NotFound().json(json_msg("listing not found")))
+            Err(Box::new(
+                HttpResponse::NotFound().json(json_msg("listing not found")),
+            ))
         }
         Err(error) => {
             tracing::error!("insert image: {error}");
             let _ = std::fs::remove_file(&abs);
-            Err(HttpResponse::InternalServerError().json(json_msg("internal error")))
+            Err(Box::new(
+                HttpResponse::InternalServerError().json(json_msg("internal error")),
+            ))
         }
     }
 }
 
-async fn user_from_token(header: &str, pool: &PgPool) -> Result<Uuid, HttpResponse> {
+async fn user_from_token(header: &str, pool: &PgPool) -> Result<Uuid, Box<HttpResponse>> {
     let Some(raw) = bearer_value(header) else {
-        return Err(HttpResponse::Unauthorized().json(json_msg("authentication required")));
+        return Err(Box::new(
+            HttpResponse::Unauthorized().json(json_msg("authentication required")),
+        ));
     };
     match resolve_session(pool, raw).await {
         Ok(Some(user)) => Ok(user.id),
-        Ok(None) => Err(HttpResponse::Unauthorized().json(json_msg("authentication required"))),
+        Ok(None) => Err(Box::new(
+            HttpResponse::Unauthorized().json(json_msg("authentication required")),
+        )),
         Err(error) => {
             tracing::error!("resolve session: {error}");
-            Err(HttpResponse::InternalServerError().json(json_msg("internal error")))
+            Err(Box::new(
+                HttpResponse::InternalServerError().json(json_msg("internal error")),
+            ))
         }
     }
 }
