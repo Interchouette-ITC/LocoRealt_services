@@ -3,7 +3,7 @@ name: locorealt
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     container_name: locorealt-postgres
     environment:
       POSTGRES_USER: locorealt
@@ -12,7 +12,7 @@ services:
     ports:
       - "5434:5432"
     volumes:
-      - locorealt_pgdata:/var/lib/postgresql/data
+      - locorealt_pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U locorealt -d locorealt"]
       interval: 5s

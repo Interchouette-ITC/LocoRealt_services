@@ -10,6 +10,8 @@ yanked = "warn"
 ignore = [
     { id = "RUSTSEC-2026-0258", reason = "actix-http 3.x pins h2 0.3; patched line is h2 0.4.x only" },
     { id = "RUSTSEC-2024-0449", reason = "unsafe-libyaml unmaintained; pulled by serde_yaml via serenade-config" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained; required by sqlx and session timestamps; no patched release" },
+    { id = "RUSTSEC-2026-0594", reason = "actix-web 4 default cookies feature still depends on cookie 0.16; patched line is 0.18.3" },
 ]
 
 [licenses]
@@ -40,6 +42,3 @@ wildcards = "allow"
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-allow-git = [
-    "https://github.com/Interchouette-ITC/Serenade.git",
-]

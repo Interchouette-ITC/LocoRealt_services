@@ -64,8 +64,7 @@ impl I18nState {
     pub fn messages_for(&self, locale: &str, domain: &str) -> HashMap<String, String> {
         self.catalogues
             .get(locale)
-            .map(|catalogue| catalogue.all(domain))
-            .unwrap_or_default()
+            .map_or_default(|catalogue| catalogue.all(domain))
     }
 }
 
