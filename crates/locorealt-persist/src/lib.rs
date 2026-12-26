@@ -65,6 +65,18 @@ pub async fn seed_catalog(pool: &PgPool) -> Result<(), PersistError> {
     Ok(())
 }
 
+fn resolve_admin_credentials(
+    email: Option<&str>,
+    password: Option<&str>,
+) -> Option<(String, String)> {
+    let email = email?.trim();
+    let password = password?;
+    if email.is_empty() || password.is_empty() {
+        return None;
+    }
+    Some((email.to_owned(), password.to_owned()))
+}
+
 /// Ensures an initial admin user exists with role `Admin` when both
 /// `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set in the environment.
 ///
@@ -75,16 +87,16 @@ pub async fn seed_catalog(pool: &PgPool) -> Result<(), PersistError> {
 ///
 /// Returns [`PersistError`] when hashing or SQL fails.
 pub async fn seed_admin_user(pool: &PgPool) -> Result<(), PersistError> {
-    let email = std::env::var("ADMIN_EMAIL").unwrap_or_default();
-    let password = std::env::var("ADMIN_PASSWORD").unwrap_or_default();
-    let email = email.trim();
-    if email.is_empty() || password.is_empty() {
+    let email = std::env::var("ADMIN_EMAIL").ok();
+    let password = std::env::var("ADMIN_PASSWORD").ok();
+    let Some((email, password)) = resolve_admin_credentials(email.as_deref(), password.as_deref())
+    else {
         return Ok(());
-    }
+    };
 
     let existing: Option<(uuid::Uuid,)> =
         sqlx::query_as("SELECT id FROM app_user WHERE email = $1")
-            .bind(email)
+            .bind(&email)
             .fetch_optional(pool)
             .await?;
     if existing.is_some() {
@@ -177,5 +189,21 @@ mod tests {
     fn hash_password_produces_argon2_phc() {
         let hash = hash_password("sample-test-passphrase").expect("hash");
         assert!(hash.starts_with("$argon2"));
+    }
+
+    #[test]
+    fn admin_credentials_require_both_non_empty() {
+        assert_eq!(resolve_admin_credentials(None, None), None);
+        assert_eq!(resolve_admin_credentials(Some("a@example.com"), None), None);
+        assert_eq!(resolve_admin_credentials(None, Some("pw")), None);
+        assert_eq!(resolve_admin_credentials(Some("   "), Some("pw")), None);
+        assert_eq!(
+            resolve_admin_credentials(Some("a@example.com"), Some("")),
+            None
+        );
+        assert_eq!(
+            resolve_admin_credentials(Some(" a@example.com "), Some("pw")),
+            Some(("a@example.com".to_owned(), "pw".to_owned()))
+        );
     }
 }
