@@ -86,8 +86,8 @@ SELECT
     c.id,
     sc.id,
     'Sunny two-room flat downtown',
-    'Demo listing seeded for local development.',
-    125000.00,
+    'Bright two-room apartment on the fifth floor of a well-kept 1990s building, a short walk from cafes, shops and tram stops. The south-facing living room has tall windows and opens onto a separate kitchen with space for a dining table. The bedroom fits a double bed and a wardrobe, and the bathroom has a shower and a washing machine connection. Oak parquet floors, double glazing and central heating. A shared bicycle storage room is available in the building.',
+    389000.00,
     TRUE,
     FALSE,
     TRUE,
@@ -116,3 +116,38 @@ SELECT l.id, 2, 54.50, 32.00, 8.50, 5, 9
 FROM listing l
 WHERE l.title = 'Sunny two-room flat downtown'
   AND NOT EXISTS (SELECT 1 FROM spec_flat s WHERE s.listing_id = l.id);
+
+-- Demo content refresh for the sample listing. Runs on every start, so existing
+-- rows are brought in line with the seed above without creating duplicates.
+UPDATE country SET title = 'Netherlands' WHERE title = 'Demo Country';
+UPDATE region SET title = 'North Holland' WHERE title = 'Demo Region';
+UPDATE city SET title = 'Amsterdam' WHERE title = 'Demo City';
+
+UPDATE listing
+SET description = 'Bright two-room apartment on the fifth floor of a well-kept 1990s building, a short walk from cafes, shops and tram stops. The south-facing living room has tall windows and opens onto a separate kitchen with space for a dining table. The bedroom fits a double bed and a wardrobe, and the bathroom has a shower and a washing machine connection. Oak parquet floors, double glazing and central heating. A shared bicycle storage room is available in the building.',
+    price = 389000.00,
+    has_central_heating = TRUE,
+    has_central_water = TRUE,
+    has_internet = TRUE,
+    status_label = 'Available',
+    updated_at = NOW()
+WHERE title = 'Sunny two-room flat downtown';
+
+UPDATE listing_geo
+SET address = 'Near Javastraat, Indische Buurt'
+WHERE address = '1 Demo Street'
+  AND listing_id IN (SELECT id FROM listing WHERE title = 'Sunny two-room flat downtown');
+
+UPDATE spec_flat
+SET bathroom_type = 'Shower',
+    balcony = FALSE,
+    window_view = 'Courtyard and trees',
+    heating_type = 'Central heating',
+    repair_state = 'Good condition, renovated kitchen'
+WHERE listing_id IN (SELECT id FROM listing WHERE title = 'Sunny two-room flat downtown');
+
+INSERT INTO listing_image (listing_id, url, title, sort_order)
+SELECT l.id, '/images/listing-1-sunny-flat.jpg', 'Sunny living room with tall windows', 0
+FROM listing l
+WHERE l.title = 'Sunny two-room flat downtown'
+  AND NOT EXISTS (SELECT 1 FROM listing_image img WHERE img.listing_id = l.id);
