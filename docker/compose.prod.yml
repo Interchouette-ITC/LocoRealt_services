@@ -6,12 +6,16 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
+      args:
+        ADMIN_BASE_PATH: ${ADMIN_BASE_PATH:?set ADMIN_BASE_PATH in .env}
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://locorealt:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@locorealt-db:5432/locorealt
       LOCOREALT_BIND: 127.0.0.1:8081
       APP_ENV: prod
       SEED_ON_START: ${SEED_ON_START:-1}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     volumes:
       - locorealt-uploads:/app/uploads
     depends_on:

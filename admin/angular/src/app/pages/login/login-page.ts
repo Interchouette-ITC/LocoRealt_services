@@ -38,7 +38,7 @@ export class LoginPage {
   private readonly router = inject(Router);
   readonly i18n = inject(LocaleStore);
 
-  email = 'admin@locorealt.local';
+  email = '';
   password = '';
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
