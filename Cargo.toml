@@ -13,7 +13,7 @@ license = "OSL-3.0"
 version = "0.1.0"
 authors = ["Interchouette"]
 repository = "https://github.com/Interchouette-ITC/LocoRealt_services"
-rust-version = "1.85"
+rust-version = "1.100"
 
 [workspace.dependencies]
 locorealt = { path = "crates/locorealt", version = "0.1.0" }
@@ -34,10 +34,8 @@ sqlx = { version = "0.9", default-features = false, features = [
 ] }
 uuid = { version = "1", features = ["serde", "v4"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
-argon2 = "0.5"
-password-hash = "0.5"
-rand_core = { version = "0.6", features = ["getrandom"] }
-sha2 = "0.10"
+argon2 = "0.6"
+sha2 = "0.11"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = [
     "env-filter",
@@ -45,14 +43,14 @@ tracing-subscriber = { version = "0.3", default-features = false, features = [
     "ansi",
 ] }
 
-serenade-bundle = { git = "https://github.com/Interchouette-ITC/Serenade.git", branch = "dev" }
-serenade-config = { git = "https://github.com/Interchouette-ITC/Serenade.git", branch = "dev" }
-serenade-di = { git = "https://github.com/Interchouette-ITC/Serenade.git", branch = "dev" }
-serenade-http = { git = "https://github.com/Interchouette-ITC/Serenade.git", branch = "dev" }
-serenade-http-actix = { git = "https://github.com/Interchouette-ITC/Serenade.git", branch = "dev" }
-serenade-kernel = { git = "https://github.com/Interchouette-ITC/Serenade.git", branch = "dev" }
-serenade-security = { git = "https://github.com/Interchouette-ITC/Serenade.git", branch = "dev" }
-serenade-translation = { git = "https://github.com/Interchouette-ITC/Serenade.git", branch = "dev" }
+serenade-bundle = { version = "1.0.0" }
+serenade-config = { version = "1.0.0" }
+serenade-di = { version = "1.0.0" }
+serenade-http = { version = "1.0.0" }
+serenade-http-actix = { version = "1.0.0" }
+serenade-kernel = { version = "1.0.0" }
+serenade-security = { version = "1.0.0" }
+serenade-translation = { version = "1.0.0" }
 
 [profile.release]
 lto = true

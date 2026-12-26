@@ -92,7 +92,9 @@ geiger:
 	$(CARGO) geiger --workspace || true
 
 audit:
-	$(CARGO) audit --ignore RUSTSEC-2026-0258
+	# RUSTSEC-2026-0258: actix-http 3.x pins h2 0.3; fix is only on h2 >= 0.4.16.
+	# RUSTSEC-2026-0594: actix-web 4 default cookies still depend on cookie 0.16.
+	$(CARGO) audit --ignore RUSTSEC-2026-0258 --ignore RUSTSEC-2026-0594
 
 deny:
 	$(CARGO) deny check
